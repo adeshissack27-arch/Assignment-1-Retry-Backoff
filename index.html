@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Retry Call System</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d3557;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 25px;
+            padding: 15px;
+            background: #eef6ff;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        #log {
+            margin-top: 20px;
+            background: #111;
+            color: #00ff88;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 120px;
+            font-family: monospace;
+            white-space: pre-line;
+        }
+
+        .explanation {
+            margin-top: 25px;
+            padding: 20px;
+            background: #eef6ff;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📞 Retry Call System</h1>
+
+    <label>Phone Number</label>
+
+    <input
+        type="text"
+        id="phone"
+        placeholder="Enter phone number"
+        value="+254700000000"
+    >
+
+    <label>Maximum Retries</label>
+
+    <input
+        type="number"
+        id="maxRetries"
+        value="3"
+        min="1"
+        max="10"
+    >
+
+    <label>Initial Delay (seconds)</label>
+
+    <input
+        type="number"
+        id="initialDelay"
+        value="1"
+        min="1"
+    >
+
+    <button onclick="startCall()">
+        📞 START CALL TEST
+    </button>
+
+    <div id="status">
+        Ready to start test.
+    </div>
+
+    <div id="log">
+Waiting for test...
+    </div>
+
+    <div class="explanation">
+
+        <h3>How the system works</h3>
+
+        <p>
+            The system attempts to make a call.
+            If the call fails, it waits before trying again.
+        </p>
+
+        <p>
+            The waiting time increases after every failed attempt.
+            This is called <strong>exponential backoff</strong>.
+        </p>
+
+        <p>
+            Example:
+            <br><br>
+            Attempt 1 → wait 1 second
+            <br>
+            Attempt 2 → wait 2 seconds
+            <br>
+            Attempt 3 → wait 4 seconds
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function startCall() {
+
+    const phone =
+        document.getElementById("phone").value;
+
+    const maxRetries =
+        Number(document.getElementById("maxRetries").value);
+
+    const initialDelay =
+        Number(document.getElementById("initialDelay").value);
+
+    const status =
+        document.getElementById("status");
+
+    const log =
+        document.getElementById("log");
+
+    log.textContent = "";
+
+    if (phone === "") {
+
+        status.textContent =
+            "Please enter a phone number.";
+
+        return;
+    }
+
+    status.textContent =
+        "Starting call test...";
+
+
+    for (
+        let attempt = 1;
+        attempt <= maxRetries;
+        attempt++
+    ) {
+
+        log.textContent +=
+            `Attempt ${attempt}: Calling ${phone}...\n`;
+
+        status.textContent =
+            `Attempt ${attempt}: Calling ${phone}...`;
+
+        await sleep(1000);
+
+
+        if (attempt < maxRetries) {
+
+            const delay =
+                initialDelay *
+                Math.pow(2, attempt - 1);
+
+            log.textContent +=
+                `Call failed. Retrying in ${delay} seconds...\n`;
+
+            status.textContent =
+                `Call failed. Retrying in ${delay} seconds...`;
+
+            await sleep(delay * 1000);
+
+        } else {
+
+            log.textContent +=
+                `Call connected successfully!\n`;
+
+            status.textContent =
+                "✅ Call connected successfully!";
+        }
+    }
+}
+
+
+function sleep(milliseconds) {
+
+    return new Promise(
+        resolve => setTimeout(resolve, milliseconds)
+    );
+
+}
+
+</script>
+
+</body>
+
+</html>
